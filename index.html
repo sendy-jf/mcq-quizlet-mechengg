@@ -1,0 +1,493 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101b33">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%234263eb'/%3E%3Ctext x='20' y='26' text-anchor='middle' font-family='Arial' font-size='14' font-weight='700' fill='white'%3EMQ%3C/text%3E%3C/svg%3E">
+  <title>MQC Quizlet — Diploma Mechanical Engineering</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #17243b;
+      --muted: #6d7890;
+      --line: #e4e9f1;
+      --paper: #fff;
+      --canvas: #f4f6fb;
+      --navy: #101b33;
+      --blue: #4263eb;
+      --blue-soft: #edf1ff;
+      --green: #17815b;
+      --green-soft: #e8f7f0;
+      --red: #c33f50;
+      --red-soft: #fff0f1;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background:
+        radial-gradient(ellipse at 10% 0%, #e8edff 0, transparent 38rem),
+        var(--canvas);
+    }
+    button { font: inherit; }
+    .topbar {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 clamp(20px, 6vw, 88px);
+      color: #fff;
+      background: var(--navy);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      width: 34px; height: 34px; display: grid; place-items: center;
+      border-radius: 10px; background: #5271ff; color: white; font-size: 15px;
+    }
+    .top-label { color: #b7c1d5; font-size: 13px; }
+    main { width: min(100% - 32px, 810px); margin: 48px auto 70px; }
+    .eyebrow {
+      color: var(--blue); font-size: 12px; font-weight: 800;
+      letter-spacing: .12em; text-transform: uppercase;
+    }
+    h1 { margin: 11px 0 9px; font-size: clamp(32px, 6vw, 48px); line-height: 1.07; letter-spacing: -.055em; }
+    .intro { max-width: 610px; margin: 0; color: var(--muted); line-height: 1.65; }
+    .stats { display: flex; gap: 10px; flex-wrap: wrap; margin: 24px 0 28px; }
+    .stat {
+      padding: 9px 13px; border: 1px solid var(--line); border-radius: 999px;
+      background: rgba(255,255,255,.72); color: #56627a; font-size: 13px; font-weight: 650;
+    }
+    .panel {
+      border: 1px solid #e8ecf3; border-radius: 22px; background: var(--paper);
+      box-shadow: 0 18px 55px rgba(34, 50, 84, .08);
+    }
+    .setup { padding: clamp(22px, 5vw, 36px); }
+    .panel-title { margin: 0 0 7px; font-size: 20px; letter-spacing: -.025em; }
+    .panel-copy { margin: 0 0 20px; color: var(--muted); font-size: 14px; line-height: 1.55; }
+    .topic-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .topic {
+      min-height: 48px; display: flex; align-items: center; gap: 10px; padding: 10px 12px;
+      border: 1px solid var(--line); border-radius: 12px; background: white; color: var(--ink);
+      text-align: left; cursor: pointer; transition: .15s ease;
+    }
+    .topic:hover { border-color: #9eafff; transform: translateY(-1px); }
+    .topic[aria-pressed="true"] { border-color: var(--blue); background: var(--blue-soft); color: #2947c4; }
+    .topic-check {
+      width: 17px; height: 17px; display: grid; place-items: center; flex: 0 0 17px;
+      border: 1.5px solid #c5ccda; border-radius: 5px; font-size: 11px;
+    }
+    .topic[aria-pressed="true"] .topic-check { color: white; border-color: var(--blue); background: var(--blue); }
+    .topic-name { font-size: 13px; font-weight: 650; line-height: 1.3; }
+    .setup-footer { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 23px; }
+    .selection-count { color: var(--muted); font-size: 13px; }
+    .primary, .secondary {
+      min-height: 46px; padding: 0 20px; border: 0; border-radius: 12px;
+      font-weight: 750; cursor: pointer; transition: .15s ease;
+    }
+    .primary { color: #fff; background: var(--blue); box-shadow: 0 6px 15px #4263eb35; }
+    .primary:hover { background: #3453d8; transform: translateY(-1px); }
+    .primary:disabled { opacity: .48; cursor: not-allowed; transform: none; }
+    .secondary { color: #47546b; background: #f1f3f8; }
+    .secondary:hover { background: #e8ebf3; }
+    .quiz { padding: clamp(22px, 5vw, 36px); }
+    .quiz-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; color: var(--muted); font-size: 13px; }
+    .quiz-head strong { color: var(--ink); }
+    .progress-track { height: 7px; margin: 15px 0 27px; overflow: hidden; border-radius: 10px; background: #edf0f6; }
+    .progress-bar { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #4263eb, #7890ff); transition: width .25s ease; }
+    .subject-tag { color: var(--blue); font-size: 12px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+    .question { margin: 10px 0 21px; font-size: clamp(21px, 4vw, 27px); line-height: 1.35; letter-spacing: -.03em; }
+    .options { display: grid; gap: 10px; }
+    .option {
+      width: 100%; display: flex; align-items: center; gap: 13px; padding: 13px 15px;
+      border: 1.5px solid var(--line); border-radius: 13px; background: white;
+      color: #344158; text-align: left; cursor: pointer; line-height: 1.45; transition: .15s ease;
+    }
+    .option:hover:not(:disabled) { border-color: #a7b5f7; background: #fafbff; }
+    .option:disabled { cursor: default; }
+    .option-letter {
+      width: 29px; height: 29px; display: grid; flex: 0 0 29px; place-items: center;
+      border: 1px solid #e0e5ee; border-radius: 9px; color: #657189; font-size: 12px; font-weight: 800;
+    }
+    .option.correct { border-color: #62bb95; background: var(--green-soft); color: #136a4a; }
+    .option.correct .option-letter { border-color: #88d0ae; background: white; color: var(--green); }
+    .option.incorrect { border-color: #e9939b; background: var(--red-soft); color: #a32e3e; }
+    .option.incorrect .option-letter { border-color: #f0b5bb; background: white; color: var(--red); }
+    .feedback {
+      display: none; margin-top: 17px; padding: 14px 15px; border-radius: 12px;
+      font-size: 14px; line-height: 1.5;
+    }
+    .feedback.visible { display: block; }
+    .feedback.good { color: #136a4a; background: var(--green-soft); }
+    .feedback.bad { color: #91303e; background: var(--red-soft); }
+    .feedback strong { display: block; margin-bottom: 3px; }
+    .quiz-footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-top: 22px; }
+    .keyboard-hint { color: #8a94a7; font-size: 12px; }
+    .results { padding: clamp(22px, 5vw, 38px); }
+    .score-row { display: flex; align-items: center; gap: 22px; margin: 22px 0 26px; }
+    .score-circle {
+      width: 112px; height: 112px; display: grid; flex: 0 0 112px; place-content: center;
+      border: 8px solid #e7ecff; border-top-color: var(--blue); border-radius: 50%; text-align: center;
+    }
+    .score-number { font-size: 30px; font-weight: 850; letter-spacing: -.05em; }
+    .score-caption { color: var(--muted); font-size: 11px; }
+    .result-message h2 { margin: 0 0 6px; font-size: 23px; letter-spacing: -.04em; }
+    .result-message p { margin: 0; color: var(--muted); line-height: 1.55; }
+    .result-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 25px; }
+    .result-stat { padding: 14px; border-radius: 12px; background: #f5f7fb; }
+    .result-stat strong { display: block; font-size: 21px; }
+    .result-stat span { color: var(--muted); font-size: 12px; }
+    .review { margin-top: 25px; }
+    .review h3 { margin: 0 0 12px; font-size: 16px; }
+    .review-list { display: grid; gap: 9px; max-height: 370px; overflow: auto; }
+    .review-item { padding: 13px 14px; border: 1px solid var(--line); border-radius: 11px; }
+    .review-item p { margin: 0 0 6px; font-size: 13px; line-height: 1.45; }
+    .review-item span { color: var(--green); font-size: 12px; font-weight: 700; }
+    .result-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
+    .hidden { display: none !important; }
+    footer { margin-top: 24px; color: #9099aa; font-size: 12px; text-align: center; }
+    @media (max-width: 560px) {
+      .topbar { height: 62px; padding-inline: 18px; }
+      .top-label { font-size: 11px; }
+      main { margin-top: 32px; }
+      .topic-grid { grid-template-columns: 1fr; }
+      .setup-footer { align-items: stretch; flex-direction: column; }
+      .setup-footer .primary { width: 100%; }
+      .score-row { align-items: flex-start; gap: 16px; }
+      .score-circle { width: 94px; height: 94px; flex-basis: 94px; border-width: 7px; }
+      .result-stats { gap: 7px; }
+      .result-stat { padding: 11px 9px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">MQ</span><span>MQC Quizlet</span></div>
+    <span class="top-label">Diploma Mechanical Engineering</span>
+  </header>
+  <main>
+    <div class="eyebrow">Practice smarter</div>
+    <h1>Mechanical Engineering<br>MCQ Challenge</h1>
+    <p class="intro">Test your knowledge across 10 core subjects. Get instant feedback on every answer and a scorecard when you finish.</p>
+    <div class="stats">
+      <span class="stat">100 questions</span><span class="stat">10 subjects</span><span class="stat">Instant feedback</span>
+    </div>
+
+    <section id="setup" class="panel setup">
+      <h2 class="panel-title">Choose your subjects</h2>
+      <p class="panel-copy">Pick one or more topics, or keep all subjects selected for the full challenge.</p>
+      <div id="topicGrid" class="topic-grid" aria-label="Quiz subjects"></div>
+      <div class="setup-footer">
+        <span id="selectionCount" class="selection-count" aria-live="polite"></span>
+        <button id="startButton" class="primary" type="button">Start quiz <span aria-hidden="true">→</span></button>
+      </div>
+    </section>
+
+    <section id="quiz" class="panel quiz hidden" aria-live="polite">
+      <div class="quiz-head"><span id="questionCounter"></span><strong id="scoreCounter"></strong></div>
+      <div class="progress-track" role="progressbar" aria-label="Quiz progress" aria-valuemin="0" aria-valuemax="100">
+        <div id="progressBar" class="progress-bar"></div>
+      </div>
+      <div id="subjectTag" class="subject-tag"></div>
+      <h2 id="questionText" class="question"></h2>
+      <div id="options" class="options"></div>
+      <div id="feedback" class="feedback" role="status"></div>
+      <div class="quiz-footer">
+        <span class="keyboard-hint">Choose an answer to continue</span>
+        <button id="nextButton" class="primary" type="button" disabled>Check answer first</button>
+      </div>
+    </section>
+
+    <section id="results" class="panel results hidden" aria-live="polite"></section>
+    <footer>Built for focused practice · Questions adapted from the Diploma Mechanical Engineering MCQ set</footer>
+  </main>
+
+  <script>
+    const subjects = [
+      "Basic Physics", "Thermodynamics", "Thermal Engineering", "Fluid Mechanics",
+      "Design of Machine Elements", "Manufacturing Technology", "Advanced Manufacturing Technology",
+      "Strength of Materials", "Process Automation", "Metrology and Measurement"
+    ];
+
+    // Each answer index follows the A, B, C, D option order in the source PDF.
+    const questions = [
+      {s:0,q:"What is the SI unit of force?",o:["Joule","Newton","Watt","Pascal"],a:1},
+      {s:0,q:"What is the SI unit of work?",o:["Newton","Watt","Joule","Pascal"],a:2},
+      {s:0,q:"Who discovered the law of gravitation?",o:["Einstein","Newton","Galileo","Faraday"],a:1},
+      {s:0,q:"What is the SI unit of power?",o:["Watt","Joule","Newton","Ampere"],a:0},
+      {s:0,q:"Which instrument measures temperature?",o:["Barometer","Thermometer","Ammeter","Voltmeter"],a:1},
+      {s:0,q:"What is the speed of light in vacuum?",o:["3 × 10⁶ m/s","3 × 10⁸ m/s","3 × 10⁷ m/s","3 × 10⁵ m/s"],a:1},
+      {s:0,q:"Which law is represented by V = IR?",o:["Newton's law","Ohm's law","Hooke's law","Pascal's law"],a:1},
+      {s:0,q:"What is the SI unit of pressure?",o:["Pascal","Joule","Watt","Newton"],a:0},
+      {s:0,q:"Energy possessed by a moving body is called?",o:["Potential energy","Heat energy","Kinetic energy","Chemical energy"],a:2},
+      {s:0,q:"What is the SI unit of frequency?",o:["Hertz","Newton","Joule","Watt"],a:0},
+      {s:1,q:"Thermodynamics deals with:",o:["Force","Heat and work","Light","Sound"],a:1},
+      {s:1,q:"The SI unit of heat is:",o:["Watt","Joule","Kelvin","Pascal"],a:1},
+      {s:1,q:"Zeroth law of thermodynamics deals with:",o:["Energy","Temperature","Pressure","Volume"],a:1},
+      {s:1,q:"The first law of thermodynamics is based on:",o:["Conservation of mass","Conservation of energy","Conservation of momentum","Conservation of force"],a:1},
+      {s:1,q:"An isolated system exchanges:",o:["Only heat","Only work","Both heat and mass","Neither energy nor mass"],a:3},
+      {s:1,q:"SI unit of entropy is:",o:["J/K","J/kg","W/K","N/m"],a:0},
+      {s:1,q:"A process at constant temperature is:",o:["Isobaric","Isochoric","Isothermal","Adiabatic"],a:2},
+      {s:1,q:"A process at constant pressure is:",o:["Isobaric","Isothermal","Adiabatic","Isochoric"],a:0},
+      {s:1,q:"A process with no heat transfer is:",o:["Isothermal","Adiabatic","Isobaric","Isochoric"],a:1},
+      {s:1,q:"The efficiency of a Carnot engine depends on:",o:["Pressure","Volume","Temperature","Mass"],a:2},
+      {s:2,q:"IC engine stands for:",o:["Internal Combustion Engine","Internal Cooling Engine","Industrial Combustion Engine","Internal Control Engine"],a:0},
+      {s:2,q:"Which engine uses a spark plug?",o:["Diesel engine","Petrol engine","Steam engine","Gas turbine"],a:1},
+      {s:2,q:"Which engine works on compression ignition?",o:["Petrol engine","Diesel engine","Steam engine","Electric motor"],a:1},
+      {s:2,q:"The four-stroke engine completes one cycle in:",o:["One revolution","Two revolutions","Three revolutions","Four revolutions"],a:1},
+      {s:2,q:"The function of a carburettor is to:",o:["Cool the engine","Mix air and fuel","Lubricate the engine","Remove exhaust gases"],a:1},
+      {s:2,q:"Which device is used to measure steam pressure?",o:["Thermometer","Pressure gauge","Hydrometer","Speedometer"],a:1},
+      {s:2,q:"A boiler is used to produce:",o:["Air","Steam","Petrol","Diesel"],a:1},
+      {s:2,q:"Which cycle is used in petrol engines?",o:["Diesel cycle","Otto cycle","Rankine cycle","Brayton cycle"],a:1},
+      {s:2,q:"The main function of a radiator is:",o:["Heating","Cooling","Lubrication","Ignition"],a:1},
+      {s:2,q:"Which device is used to increase air pressure?",o:["Pump","Compressor","Turbine","Condenser"],a:1},
+      {s:3,q:"Fluid mechanics deals with:",o:["Solids","Liquids and gases","Metals","Plastics"],a:1},
+      {s:3,q:"SI unit of density is:",o:["kg/m³","N/m²","kg/m","m/s"],a:0},
+      {s:3,q:"Which law is used in hydraulic press?",o:["Newton's law","Pascal's law","Ohm's law","Hooke's law"],a:1},
+      {s:3,q:"Bernoulli's theorem is based on conservation of:",o:["Mass","Energy","Temperature","Pressure only"],a:1},
+      {s:3,q:"The SI unit of dynamic viscosity is:",o:["Pa·s","kg/m³","N","Watt"],a:0},
+      {s:3,q:"Reynolds number is:",o:["A dimensional number","A dimensionless number","A unit of pressure","A unit of force"],a:1},
+      {s:3,q:"A centrifugal pump converts:",o:["Mechanical energy into hydraulic energy","Heat into sound","Electrical energy into heat","Hydraulic energy into heat"],a:0},
+      {s:3,q:"Laminar flow is generally:",o:["Irregular","Smooth and orderly","Highly turbulent","Random"],a:1},
+      {s:3,q:"Specific gravity is the ratio of:",o:["Weight to mass","Density of substance to density of water","Pressure to force","Volume to mass"],a:1},
+      {s:3,q:"The instrument used to measure fluid pressure is:",o:["Manometer","Thermometer","Ammeter","Tachometer"],a:0},
+      {s:4,q:"Factor of safety is the ratio of:",o:["Working stress to ultimate stress","Ultimate stress to allowable stress","Strain to stress","Load to area"],a:1},
+      {s:4,q:"Which component connects two shafts?",o:["Bearing","Coupling","Gear","Spring"],a:1},
+      {s:4,q:"A key is used to:",o:["Reduce temperature","Connect shaft and hub","Increase pressure","Measure speed"],a:1},
+      {s:4,q:"Which bearing is used to support radial loads?",o:["Thrust bearing","Journal bearing","Footstep bearing","Collar bearing"],a:1},
+      {s:4,q:"Which material is commonly used for springs?",o:["Rubber","Spring steel","Glass","Wood"],a:1},
+      {s:4,q:"Gears are used to transmit:",o:["Heat","Motion and power","Light","Sound"],a:1},
+      {s:4,q:"A shaft is mainly subjected to:",o:["Torsion","Compression only","Heat only","Impact only"],a:0},
+      {s:4,q:"Which joint uses bolts and nuts?",o:["Welded joint","Bolted joint","Riveted joint","Brazed joint"],a:1},
+      {s:4,q:"Which component reduces friction between moving parts?",o:["Bearing","Gear","Key","Bolt"],a:0},
+      {s:4,q:"A helical spring stores:",o:["Electrical energy","Strain energy","Chemical energy","Light energy"],a:1},
+      {s:5,q:"Which machine is used for turning?",o:["Milling machine","Lathe machine","Drilling machine","Grinding machine"],a:1},
+      {s:5,q:"Drilling operation produces:",o:["Flat surface","Circular hole","Gear teeth","Thread only"],a:1},
+      {s:5,q:"Welding is a process of:",o:["Joining metals","Cutting wood","Measuring length","Grinding surfaces"],a:0},
+      {s:5,q:"Casting uses:",o:["Molten metal","Solid wood","Plastic sheet only","Cold metal only"],a:0},
+      {s:5,q:"Which process uses a rotating multi-point cutter?",o:["Turning","Milling","Welding","Casting"],a:1},
+      {s:5,q:"Forging is performed by:",o:["Hammering or pressing","Painting","Drilling","Measuring"],a:0},
+      {s:5,q:"Grinding wheel is made of:",o:["Abrasive particles","Rubber only","Wood","Glass"],a:0},
+      {s:5,q:"Which machine is used for making flat surfaces?",o:["Shaper","Lathe","Drill","Compressor"],a:0},
+      {s:5,q:"Brazing uses filler metal with melting temperature:",o:["Below 100°C","Above 450°C","Exactly 0°C","Below room temperature"],a:1},
+      {s:5,q:"The main purpose of cutting fluid is:",o:["Cooling and lubrication","Increasing noise","Increasing friction","Heating the tool"],a:0},
+      {s:6,q:"CNC stands for:",o:["Computer Numerical Control","Central Numerical Computer","Computer Network Control","Control Number Centre"],a:0},
+      {s:6,q:"CAD stands for:",o:["Computer Aided Design","Computer Automatic Drawing","Central Aided Design","Computer Applied Data"],a:0},
+      {s:6,q:"CAM stands for:",o:["Computer Aided Manufacturing","Computer Automatic Machine","Central Aided Manufacturing","Control Aided Machine"],a:0},
+      {s:6,q:"EDM stands for:",o:["Electric Discharge Machining","Electronic Design Method","Engine Design Machine","Electric Drive Motor"],a:0},
+      {s:6,q:"Which process uses laser for cutting?",o:["LBM","EDM","ECM","USM"],a:0},
+      {s:6,q:"CNC machines are controlled by:",o:["Computer programs","Hand only","Hydraulic pressure only","Manual force"],a:0},
+      {s:6,q:"3D printing is also known as:",o:["Casting","Additive manufacturing","Forging","Welding"],a:1},
+      {s:6,q:"Which machine is used for automatic welding?",o:["Robot","Lathe","Shaper","Drill"],a:0},
+      {s:6,q:"ECM stands for:",o:["Electrochemical Machining","Electronic Cutting Method","Electric Control Machine","Engine Cutting Method"],a:0},
+      {s:6,q:"The main advantage of CNC is:",o:["Low accuracy","High accuracy and repeatability","More manual work","Low productivity"],a:1},
+      {s:7,q:"Stress is defined as:",o:["Force × Area","Force / Area","Area / Force","Mass / Volume"],a:1},
+      {s:7,q:"Strain is the ratio of:",o:["Change in length to original length","Force to area","Mass to volume","Stress to force"],a:0},
+      {s:7,q:"Hooke's law states that stress is proportional to:",o:["Force","Strain","Mass","Volume"],a:1},
+      {s:7,q:"Young's modulus is the ratio of:",o:["Stress to strain","Strain to stress","Force to length","Load to volume"],a:0},
+      {s:7,q:"The SI unit of stress is:",o:["Pascal","Joule","Watt","Newton"],a:0},
+      {s:7,q:"A beam fixed at one end and free at the other is:",o:["Simply supported beam","Cantilever beam","Continuous beam","Fixed beam"],a:1},
+      {s:7,q:"Bending moment is measured in:",o:["N","N·m","Pascal","Joule/second"],a:1},
+      {s:7,q:"The ability of a material to regain its original shape is:",o:["Plasticity","Elasticity","Brittleness","Hardness"],a:1},
+      {s:7,q:"Torsion means:",o:["Twisting","Bending","Stretching","Crushing"],a:0},
+      {s:7,q:"The ratio of lateral strain to longitudinal strain is:",o:["Young's modulus","Poisson's ratio","Bulk modulus","Shear modulus"],a:1},
+      {s:8,q:"PLC stands for:",o:["Programmable Logic Controller","Power Line Control","Process Load Computer","Program Level Control"],a:0},
+      {s:8,q:"Which device detects physical changes?",o:["Sensor","Motor","Gear","Shaft"],a:0},
+      {s:8,q:"An actuator converts control signals into:",o:["Physical action","Sound only","Light only","Heat only"],a:0},
+      {s:8,q:"Pneumatic systems use:",o:["Water","Compressed air","Oil only","Steam"],a:1},
+      {s:8,q:"Hydraulic systems mainly use:",o:["Compressed air","Liquid under pressure","Electricity only","Gas only"],a:1},
+      {s:8,q:"Which device controls an electric motor automatically?",o:["PLC","Vernier caliper","Micrometer","Gear"],a:0},
+      {s:8,q:"The brain of an industrial robot is:",o:["Controller","Wheel","Bearing","Shaft"],a:0},
+      {s:8,q:"Automation helps to increase:",o:["Production efficiency","Manual labour","Production errors","Wastage"],a:0},
+      {s:8,q:"Which sensor is used to detect temperature?",o:["Thermocouple","Tachometer","Barometer","Vernier"],a:0},
+      {s:8,q:"Feedback control systems use:",o:["Output information","Input only","No signals","Manual force only"],a:0},
+      {s:9,q:"Metrology is the science of:",o:["Manufacturing","Measurement","Welding","Casting"],a:1},
+      {s:9,q:"Which instrument is used to measure small lengths accurately?",o:["Micrometer","Thermometer","Barometer","Ammeter"],a:0},
+      {s:9,q:"Vernier caliper is used to measure:",o:["Length and diameter","Temperature","Pressure","Weight only"],a:0},
+      {s:9,q:"Least count means:",o:["Maximum measurement","Minimum measurable value","Total length","Average value"],a:1},
+      {s:9,q:"Slip gauges are used as:",o:["Length standards","Temperature standards","Pressure standards","Speed standards"],a:0},
+      {s:9,q:"A dial indicator is used to measure:",o:["Small displacement","Temperature","Pressure","Weight"],a:0},
+      {s:9,q:"Accuracy means:",o:["Closeness to true value","Repeated measurement only","Speed of measurement","Size of instrument"],a:0},
+      {s:9,q:"Precision means:",o:["Closeness of repeated measurements to each other","Closeness to zero","Maximum reading","Instrument weight"],a:0},
+      {s:9,q:"Tolerance is the difference between:",o:["Upper and lower limits","Length and width","Force and pressure","Mass and weight"],a:0},
+      {s:9,q:"Which instrument is used to measure angles accurately?",o:["Bevel protractor","Micrometer","Dial gauge","Steel rule"],a:0}
+    ];
+
+    const topicGrid = document.getElementById("topicGrid");
+    const selectionCount = document.getElementById("selectionCount");
+    const startButton = document.getElementById("startButton");
+    const setup = document.getElementById("setup");
+    const quiz = document.getElementById("quiz");
+    const results = document.getElementById("results");
+    const letters = ["A", "B", "C", "D"];
+    let selectedSubjects = new Set(subjects.map((_, index) => index));
+    let runQuestions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let missedQuestions = [];
+    let answered = false;
+
+    function renderTopics() {
+      topicGrid.innerHTML = "";
+      const allButton = document.createElement("button");
+      allButton.type = "button";
+      allButton.className = "topic";
+      allButton.setAttribute("aria-pressed", String(selectedSubjects.size === subjects.length));
+      allButton.innerHTML = '<span class="topic-check">✓</span><span class="topic-name">All subjects</span>';
+      allButton.addEventListener("click", () => {
+        selectedSubjects = selectedSubjects.size === subjects.length
+          ? new Set()
+          : new Set(subjects.map((_, index) => index));
+        renderTopics();
+      });
+      topicGrid.appendChild(allButton);
+      subjects.forEach((subject, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "topic";
+        button.setAttribute("aria-pressed", String(selectedSubjects.has(index)));
+        button.innerHTML = `<span class="topic-check">${selectedSubjects.has(index) ? "✓" : ""}</span><span class="topic-name">${subject}</span>`;
+        button.addEventListener("click", () => {
+          if (selectedSubjects.has(index)) selectedSubjects.delete(index);
+          else selectedSubjects.add(index);
+          renderTopics();
+        });
+        topicGrid.appendChild(button);
+      });
+      const count = questions.filter(question => selectedSubjects.has(question.s)).length;
+      selectionCount.textContent = `${selectedSubjects.size} ${selectedSubjects.size === 1 ? "subject" : "subjects"} · ${count} questions`;
+      startButton.disabled = count === 0;
+    }
+
+    function startQuiz() {
+      runQuestions = questions.filter(question => selectedSubjects.has(question.s));
+      currentIndex = 0;
+      score = 0;
+      missedQuestions = [];
+      setup.classList.add("hidden");
+      results.classList.add("hidden");
+      quiz.classList.remove("hidden");
+      renderQuestion();
+      window.scrollTo({top: 0, behavior: "smooth"});
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const question = runQuestions[currentIndex];
+      document.getElementById("questionCounter").innerHTML = `Question <strong>${currentIndex + 1}</strong> of ${runQuestions.length}`;
+      document.getElementById("scoreCounter").textContent = `Score: ${score}`;
+      document.getElementById("progressBar").style.width = `${(currentIndex / runQuestions.length) * 100}%`;
+      document.querySelector(".progress-track").setAttribute("aria-valuenow", String(currentIndex));
+      document.getElementById("subjectTag").textContent = subjects[question.s];
+      document.getElementById("questionText").textContent = question.q;
+      const optionContainer = document.getElementById("options");
+      optionContainer.innerHTML = "";
+      question.o.forEach((option, index) => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option";
+        button.innerHTML = `<span class="option-letter">${letters[index]}</span><span>${option}</span>`;
+        button.addEventListener("click", () => selectAnswer(index));
+        optionContainer.appendChild(button);
+      });
+      const feedback = document.getElementById("feedback");
+      feedback.className = "feedback";
+      feedback.textContent = "";
+      const nextButton = document.getElementById("nextButton");
+      nextButton.disabled = true;
+      nextButton.textContent = "Choose an answer";
+      nextButton.dataset.ready = "false";
+    }
+
+    function selectAnswer(selectedIndex) {
+      if (answered) return;
+      answered = true;
+      const question = runQuestions[currentIndex];
+      const correct = selectedIndex === question.a;
+      const optionButtons = [...document.querySelectorAll(".option")];
+      optionButtons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === question.a) button.classList.add("correct");
+        if (index === selectedIndex && !correct) button.classList.add("incorrect");
+      });
+      const feedback = document.getElementById("feedback");
+      feedback.className = `feedback visible ${correct ? "good" : "bad"}`;
+      if (correct) {
+        score++;
+        feedback.innerHTML = `<strong>That's right!</strong>${letters[question.a]}) ${question.o[question.a]}`;
+      } else {
+        missedQuestions.push({number: currentIndex + 1, subject: subjects[question.s], text: question.q, answer: `${letters[question.a]}) ${question.o[question.a]}`});
+        feedback.innerHTML = `<strong>Not quite.</strong>The correct answer is ${letters[question.a]}) ${question.o[question.a]}.`;
+      }
+      document.getElementById("scoreCounter").textContent = `Score: ${score}`;
+      const nextButton = document.getElementById("nextButton");
+      nextButton.disabled = false;
+      nextButton.dataset.ready = "true";
+      nextButton.textContent = currentIndex === runQuestions.length - 1 ? "See scorecard" : "Next question →";
+      nextButton.focus();
+    }
+
+    function showResults() {
+      quiz.classList.add("hidden");
+      results.classList.remove("hidden");
+      const total = runQuestions.length;
+      const percentage = Math.round((score / total) * 100);
+      const message = percentage >= 85 ? "Excellent work!" : percentage >= 60 ? "Good progress!" : "Keep practicing!";
+      const detail = percentage >= 85
+        ? "You have a strong grasp of these topics."
+        : percentage >= 60 ? "You’re building a solid foundation. Review the questions you missed."
+        : "A little more practice will help these concepts stick.";
+      const missedMarkup = missedQuestions.length
+        ? `<div class="review"><h3>Review missed questions (${missedQuestions.length})</h3><div class="review-list">${missedQuestions.map(item =>
+          `<article class="review-item"><p><strong>Q${item.number} · ${item.subject}</strong><br>${item.text}</p><span>Correct answer: ${item.answer}</span></article>`
+        ).join("")}</div></div>`
+        : `<div class="review"><h3>Perfect score — all answers correct!</h3></div>`;
+      results.innerHTML = `
+        <div class="eyebrow">Quiz complete</div>
+        <div class="score-row">
+          <div class="score-circle"><span class="score-number">${percentage}%</span><span class="score-caption">YOUR SCORE</span></div>
+          <div class="result-message"><h2>${message}</h2><p>${detail}</p></div>
+        </div>
+        <div class="result-stats">
+          <div class="result-stat"><strong>${score}</strong><span>Correct</span></div>
+          <div class="result-stat"><strong>${total - score}</strong><span>Incorrect</span></div>
+          <div class="result-stat"><strong>${total}</strong><span>Questions</span></div>
+        </div>
+        ${missedMarkup}
+        <div class="result-actions">
+          <button id="retryButton" class="primary" type="button">Try again</button>
+          <button id="subjectsButton" class="secondary" type="button">Choose subjects</button>
+        </div>`;
+      document.getElementById("retryButton").addEventListener("click", startQuiz);
+      document.getElementById("subjectsButton").addEventListener("click", () => {
+        results.classList.add("hidden");
+        setup.classList.remove("hidden");
+        window.scrollTo({top: 0, behavior: "smooth"});
+      });
+      window.scrollTo({top: 0, behavior: "smooth"});
+    }
+
+    startButton.addEventListener("click", startQuiz);
+    document.getElementById("nextButton").addEventListener("click", () => {
+      if (!answered) return;
+      if (currentIndex === runQuestions.length - 1) showResults();
+      else {
+        currentIndex++;
+        renderQuestion();
+      }
+    });
+    document.addEventListener("keydown", event => {
+      if (quiz.classList.contains("hidden")) return;
+      if (!answered && /^[1-4]$/.test(event.key)) {
+        document.querySelectorAll(".option")[Number(event.key) - 1]?.click();
+      } else if (answered && (event.key === "Enter" || event.key === " ")) {
+        document.getElementById("nextButton").click();
+      }
+    });
+    renderTopics();
+  </script>
+</body>
+</html>
